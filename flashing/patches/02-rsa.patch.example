@@ -1,0 +1,19 @@
+diff -Naur squashfs-root/etc/config/dropbear squashfs-root-patched/etc/config/dropbear
+--- squashfs-root/etc/config/dropbear	2026-04-17 11:24:03.000000000 +0800
++++ squashfs-root-patched/etc/config/dropbear	2026-11-14 12:09:22.807049485 +0800
+@@ -1,6 +1,6 @@
+ config dropbear
+-	option PasswordAuth '1'
+-	option RootPasswordAuth '1'
++	option PasswordAuth '0'
++	option RootPasswordAuth '0'
+ 	option Port         '22'
+ 	option BannerFile   '/etc/banner'
+ 	option rsakeyfile '/data/etc/dropbear/dropbear_rsa_host_key'
+diff -Naur squashfs-root/etc/dropbear/authorized_keys squashfs-root-patched/etc/dropbear/authorized_keys
+--- squashfs-root/etc/dropbear/authorized_keys	2026-04-17 11:24:03.000000000 +0800
++++ squashfs-root-patched/etc/dropbear/authorized_keys	2026-11-14 12:09:22.819049485 +0800
+@@ -1 +1,2 @@
+-ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDFmT6q32Mht0SItl9Xp6CetCQDbWoBzXRSq3iaozGVa//VjyYrooayWQ1PsI4LGpF1LxOsm8FCkPckHd3OjOlKaNkXjmnAP7nZyj1Ka0cDV77SivPTWz/hnHLedgXEnd0b04qWFiUgaGqQ1nUx+jqnTi3/Rw0HNqtSEZwj9fKMwg/r8opyU8RAhCz8KNM0tBHz9U/hEmhwZNq6KcKEOtYot/yAsPzo1s1H5R0JHPntbP2l0AlT9VVkdtxbKLK61kuGWhSY49GJTkhUIptS5ga9IrgaXPSVBb4JNeHtoimN3B3zizCiNalzIMhABnTAPoUVt7qp6VhEPJZMoQbYhoClEsnZ2qZQ846dRkJnHTl+EyAfYag2rVYk8emmpZn1X0sGzp1X1PlEtSZnstF6ED/Gv/GV4wYVWeETW8bUhjTCCnbxxQr0I9PAWQJrSACfLT+jq+4BVLozV6dCXVKOtehhVH3dV+uxfJJ7hbdfla0Vue0lamvzNa8iUP5SEcWQWo5sRkdIrGo6ykUcMuR81B9tk3Q8EAyinpa8A6q/w+6GPthQagaVpM4fTqIVU8iVRDBpIesm/jEJIueGWkx4fu6zsLjyNt5YqQS9Af0BwSr3+8TIMu65kBi3r8CjHFsPQl6Y6aQvaW4FEtTrXiT+iR30cuQcgxpLktkw7jwldjS9jw== chen@beijing
++ecdsa-sha2-nistp256 <YOUR_PUBLIC_KEY_HERE>  # replace with your ssh public key
++ssh-rsa <YOUR_PUBLIC_KEY_HERE>  # replace with your ssh public key
