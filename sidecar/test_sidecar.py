@@ -1,8 +1,11 @@
 import json
+import os
 import struct
+import tempfile
 import threading
 import time
 import unittest
+import voice_sidecar
 from voice_sidecar import Sidecar, Job, Cancelled, MIN_AUDIO_BYTES
 
 
@@ -111,6 +114,51 @@ class SidecarTests(unittest.TestCase):
             return {'data': {'time': {'completed': 2}, 'content': [{'type': 'text', 'text': 'new response'}]}}
         self.s._oc = api
         self.assertEqual(self.s.think(job, 'hello'), 'new response')
+
+    def read_metrics(self, path):
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(line) for line in f if line.strip()]
+
+    def test_turn_metrics_record_stage_timeline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            voice_sidecar.METRICS_FILE = os.path.join(directory, 'metrics.jsonl')
+            self.s.on_event(dict(event='capture_stopping', turn=1, epoch='test', reason='silence'))
+            job = self.s.job
+            job.pcm = b'\0' * MIN_AUDIO_BYTES
+            self.s.asr = lambda pcm: '为什么天空是蓝色的'
+            self.s.think = lambda job, text, speaker=None: '因为瑞利散射。'
+            def tts(job, text):
+                self.s.mark(job, 'tts_first_done')
+                return b'\0' * 3840
+            self.s.tts_pcm = tts
+            self.s.speak = lambda job, pcm, continue_dialog=True: self.s.mark(job, 'first_chunk_sent')
+            outcome = self.s.handle_turn(job)
+            self.s.finish_metrics(job, outcome)
+            [row] = self.read_metrics(voice_sidecar.METRICS_FILE)
+        self.assertEqual(row['outcome'], 'ok')
+        for name in ('capture_stopping', 'asr_done', 'route_done', 'voiceprint_done', 'think_done',
+                     'tts_first_done', 'first_chunk_sent'):
+            self.assertIn(name, row['marks'])
+        for name in ('asr', 'think', 'tts_first', 'ttfa_est'):
+            self.assertIn(name, row['durations'])
+        self.assertEqual(row['text_chars'], 9)
+        self.assertEqual(row['reply_chars'], 7)
+
+    def test_cancelled_turn_metrics_written_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            voice_sidecar.METRICS_FILE = os.path.join(directory, 'metrics.jsonl')
+            self.s.finish_metrics(self.s.job, 'cancelled')
+            self.s.finish_metrics(self.s.job, 'error')
+            rows = self.read_metrics(voice_sidecar.METRICS_FILE)
+        self.assertEqual([r['outcome'] for r in rows], ['cancelled'])
+
+    def test_metrics_failure_never_breaks_turn(self):
+        voice_sidecar.METRICS_FILE = '/nonexistent-dir/metrics.jsonl'
+        self.s.finish_metrics(self.s.job, 'ok')
+
+    def test_short_audio_outcome_label(self):
+        self.s.job.pcm = b'\0' * 100
+        self.assertEqual(self.s.handle_turn(self.s.job), 'short_audio')
 
     def test_polite_goodbye_ends_without_matching_quoted_requests(self):
         self.assertTrue(self.s.wants_exit('没有了,再见!'))
