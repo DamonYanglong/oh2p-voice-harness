@@ -1,0 +1,15 @@
+[Unit]
+Description=OH2P voice sidecar
+After=network-online.target openclaw-gateway.service
+Wants=network-online.target
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=HF_ENDPOINT=https://hf-mirror.com
+WorkingDirectory=%h/voice-harness
+ExecStart=/usr/bin/python3 %h/voice-harness/voice_sidecar.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
