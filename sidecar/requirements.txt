@@ -1,0 +1,4 @@
+numpy
+websockets>=13
+edge-tts
+sherpa-onnx

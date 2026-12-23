@@ -3,3 +3,7 @@
 *.bin
 *.squashfs
 __pycache__/
+sidecar/sidecar.env
+sidecar/voiceprints/
+sidecar/models/
+*.onnx
